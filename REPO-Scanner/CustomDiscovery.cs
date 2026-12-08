@@ -12,6 +12,15 @@ internal interface ICustomDiscovery {
     public bool ScanItems(Collider collider, Vector3 scanPosition, List<Vector3> scannedPositions);
 }
 
+internal class ValuableDiscoverCustomWithAnEmptyAwake : ValuableDiscoverCustom {
+    new public void Awake()
+    {
+        // deliberately avoiding the
+        // base.Awake();
+        // because it depends on other scripts on its gameobject
+    }
+}
+
 internal class CustomDiscovery<T> : ICustomDiscovery where T : MonoBehaviour {
     [CanBeNull] public GameObject gameObject;
     [CanBeNull] public ValuableDiscoverCustom component;
@@ -30,16 +39,11 @@ internal class CustomDiscovery<T> : ICustomDiscovery where T : MonoBehaviour {
             gameObject = new GameObject("ScannerCustomDiscover");
         }
         if (component == null) {
-            component = gameObject.GetComponent<ValuableDiscoverCustom>();
+            component = gameObject.GetComponent<ValuableDiscoverCustomWithAnEmptyAwake>();
             if (component == null) {
-                try {
-                    Patches.shouldSuppressValuableDiscoverCustomAwake = true;
-                    component = gameObject.AddComponent<ValuableDiscoverCustom>();
-                } finally {
-                    Patches.shouldSuppressValuableDiscoverCustomAwake = false;
-                }
+                component = gameObject.AddComponent<ValuableDiscoverCustomWithAnEmptyAwake>();
                 UpdateData();
-                // Plugin.Logger.LogWarning($"Created new ValuableDiscoverCustom component for {typeof(T).Name} discovery with colors {config.CornerColor} and {config.MiddleColor} and linger {config.ScanLinger.Value}");
+                // Plugin.Logger.LogWarning($"Created new ValuableDiscoverCustomWithAnEmptyAwake component for {typeof(T).Name} discovery with colors {config.CornerColor} and {config.MiddleColor} and linger {config.ScanLinger.Value}");
             }
         }
         return component;
